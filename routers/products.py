@@ -1,14 +1,13 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Query, Path
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from config.db_conf import get_db
 from crud import products
+from dependencies.auth import get_current_user
+from models.users import User
 from schemas.products import ProductCreate, ProductUpdate
 from services import products as product_service
 from services.products import DuplicateSKUError
-
-from models.users import User
-from dependencies.auth import get_current_user
 
 router = APIRouter(prefix="/api/products", tags=["products"])
 
@@ -109,12 +108,25 @@ async def delete_product(
 
 @router.get("/total")
 async def get_total_stock_quantity(
-        db: AsyncSession = Depends(get_db),
-        current_user: User = Depends(get_current_user)
+    db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
     data = await products.get_total_stock_quantity(db)
-    return{
+    return {
         "code": 200,
         "message": "get total stock quantity successfully",
+        "data": data,
+    }
+
+
+@router.get("/stock-health-rate")
+async def get_stock_health_rate(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    data = await products.get_stock_health_rate(db)
+
+    return {
+        "code": 200,
+        "message": "get low stock rate successfully",
         "data": data,
     }

@@ -1,4 +1,4 @@
-from sqlalchemy import select, func
+from sqlalchemy import case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from models.products import Product
@@ -63,3 +63,22 @@ async def delete_product(db: AsyncSession, product_id: int):
 async def get_total_stock_quantity(db: AsyncSession):
     stmt = select(func.coalesce(func.sum(Product.stock_quantity), 0))
     return await db.scalar(stmt)
+
+
+async def get_stock_health_rate(db: AsyncSession):
+    stmt = select(
+        func.count(Product.id),
+        func.coalesce(
+            func.sum(
+                case(
+                    (Product.stock_quantity <= Product.low_stock_threshold, 1), else_=0
+                )
+            ),
+            0,
+        ),
+    ).where(Product.is_active == True)
+
+    result = await db.execute(stmt)
+    total_count, low_stock_count = result.one()
+
+    return (total_count - low_stock_count) / total_count if total_count else 0.0
