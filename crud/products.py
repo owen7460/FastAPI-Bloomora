@@ -88,3 +88,14 @@ async def get_lowest_stock_items( db: AsyncSession, limit: int = 1):
     stmt = select(Product).order_by(Product.stock_quantity.asc()).limit(limit)
     result = await db.execute(stmt)
     return result.scalars().all()
+
+
+async def get_inventory_value(db: AsyncSession):
+    stmt = select(
+        func.coalesce(
+            func.sum(Product.cost_price * Product.stock_quantity), 0
+        )
+    )
+
+    result = await db.execute(stmt)
+    return result.scalars().one()

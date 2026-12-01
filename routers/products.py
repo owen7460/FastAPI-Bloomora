@@ -147,3 +147,17 @@ async def get_lowest_stock_items(
         "message": "get lowest two stock items successfully",
         "data": data,
     }
+
+
+@router.get("/inventory-value")
+async def get_inventory_value(
+        db: AsyncSession = Depends(get_db),
+        current_user: User = Depends(get_current_user)
+):
+    data = await products.get_inventory_value(db)
+
+    return {
+        "code": 200,
+        "message": "get inventory value successfully",
+        "data": data,
+    }
