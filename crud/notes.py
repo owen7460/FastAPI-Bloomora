@@ -58,3 +58,12 @@ async def delete_note(db: AsyncSession, note_id: int) -> Note | None:
     await db.flush()
 
     return note_obj
+
+
+async def get_note_summary(
+        db: AsyncSession,
+        limit: int =10
+):
+    stmt = select(Note).where(Note.is_active).limit(limit).order_by(Note.created_at.desc())
+    result = await db.execute(stmt)
+    return result.scalars().all()

@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -11,7 +13,7 @@ from schemas.notes import NoteCreate, NoteUpdate
 router = APIRouter(prefix="/api/notes", tags=["notes"])
 
 
-@router.get("/{note_id}")
+@router.get("/{note_id:int}")
 async def get_note_by_id(
     note_id: int,
     db: AsyncSession = Depends(get_db),
@@ -29,7 +31,7 @@ async def get_note_by_id(
     }
 
 
-@router.get("/")
+@router.get("")
 async def get_notes(
     page: int = 1,
     page_size: int = Query(default=25, alias = "pageSize"),
@@ -47,7 +49,7 @@ async def get_notes(
     }
 
 
-@router.post("/", status_code=status.HTTP_201_CREATED)
+@router.post("", status_code=status.HTTP_201_CREATED)
 async def create_note(
         note: NoteCreate,
         db: AsyncSession = Depends(get_db),
@@ -62,7 +64,7 @@ async def create_note(
     }
 
 
-@router.patch("/{note_id}")
+@router.patch("/{note_id:int}")
 async def update_note(
         note_id: int,
         note: NoteUpdate,
@@ -81,7 +83,7 @@ async def update_note(
     }
 
 
-@router.delete("/{note_id}")
+@router.delete("/{note_id:int}")
 async def delete_note(
         note_id: int,
         db: AsyncSession = Depends(get_db),
@@ -96,4 +98,18 @@ async def delete_note(
         "code": 200,
         "message": "delete note successfully",
         "data": deleted_note
+    }
+
+
+@router.get("/summary")
+async def get_note_summary(
+        limit: Annotated[int, Query(..., gt=0, lt=10)] = 1,
+        db: AsyncSession = Depends(get_db),
+        current_user: User = Depends(get_current_user)
+):
+    data = await notes.get_note_summary(db, limit)
+    return {
+        "code": 200,
+        "message": "get note summary successfully",
+        "data": data,
     }
