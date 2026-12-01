@@ -82,3 +82,9 @@ async def get_stock_health_rate(db: AsyncSession):
     total_count, low_stock_count = result.one()
 
     return (total_count - low_stock_count) / total_count if total_count else 0.0
+
+
+async def get_lowest_stock_items( db: AsyncSession, limit: int = 1):
+    stmt = select(Product).order_by(Product.stock_quantity.asc()).limit(limit)
+    result = await db.execute(stmt)
+    return result.scalars().all()

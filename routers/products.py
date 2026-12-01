@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -128,5 +130,20 @@ async def get_stock_health_rate(
     return {
         "code": 200,
         "message": "get low stock rate successfully",
+        "data": data,
+    }
+
+
+@router.get("/lowest-stock-items")
+async def get_lowest_stock_items(
+        limit: Annotated[int, Query( gt=0, lt=10, description="the number of item")]= 1,
+        db: AsyncSession = Depends(get_db),
+        current_user: User = Depends(get_current_user),
+):
+    data = await products.get_lowest_stock_items(db, limit)
+
+    return {
+        "code": 200,
+        "message": "get lowest two stock items successfully",
         "data": data,
     }
