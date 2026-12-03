@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-import models
-from routers import products, auth, announcements, suppliers, notes
+
+from routers import announcements, auth, news, notes, products, suppliers
 
 app = FastAPI()
 
@@ -28,3 +28,4 @@ app.include_router(auth.router)
 app.include_router(announcements.router)
 app.include_router(suppliers.router)
 app.include_router(notes.router)
+app.include_router(news.router)
