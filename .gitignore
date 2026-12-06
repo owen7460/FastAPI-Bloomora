@@ -33,4 +33,4 @@ htmlcov/
 # Build files
 build/
 dist/
-*.egg-info/
+*.egg-info/.ruff_cache/
